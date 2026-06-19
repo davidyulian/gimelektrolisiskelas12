@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Sel Elektrolisis - Kimia Kelas 12 Fase F</title>
+    <style>
+        :root {
+            --primary: #2b5876;
+            --secondary: #4e4376;
+            --accent: #00f2fe;
+            --success: #00cdac;
+            --danger: #ff416c;
+            --dark: #1f1c2c;
+            --light: #f5f7fa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 900px;
+            min-height: 550px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #e0e0e0;
+            padding-bottom: 15px;
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            background: #eef2f7;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .hud-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .badge {
+            background: var(--secondary);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            flex-grow: 1;
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Menu Utama */
+        .menu-screen {
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 20px;
+        }
+
+        .logo-area {
+            font-size: 64px;
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .btn {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            filter: brightness(1.1);
+        }
+
+        /* Lab Perakitan */
+        .lab-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media(max-width: 768px) {
+            .lab-layout { grid-template-columns: 1fr; }
+        }
+
+        .setup-panel {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .setup-group {
+            margin-bottom: 15px;
+        }
+
+        .setup-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .select-custom {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #cbd5e1;
+            background-color: white;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .select-custom:focus {
+            border-color: var(--primary);
+        }
+
+        .visual-panel {
+            background: #1e293b;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            min-height: 280px;
+            color: white;
+            padding: 10px;
+        }
+
+        /* Gambar Sel Elektrolisis Sederhana dengan CSS */
+        .beaker {
+            width: 160px;
+            height: 160px;
+            border: 4px solid #94a3b8;
+            border-top: none;
+            border-radius: 0 0 15px 15px;
+            position: relative;
+            margin-top: 40px;
+            background: rgba(255,255,255,0.1);
+            overflow: hidden;
+        }
+
+        .electrolyte-fluid {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 75%;
+            background: rgba(14, 165, 233, 0.4);
+            transition: background 0.5s;
+        }
+
+        .electrode {
+            width: 16px;
+            height: 120px;
+            background: #64748b;
+            position: absolute;
+            top: -20px;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        .electrode.left { left: 35px; }
+        .electrode.right { right: 35px; }
+
+        .electrode-label {
+            position: absolute;
+            font-size: 10px;
+            font-weight: bold;
+            color: white;
+            top: -38px;
+            text-align: center;
+            width: 50px;
+        }
+        .electrode.left .electrode-label { left: -17px; }
+        .electrode.right .electrode-label { right: -17px; }
+
+        .battery-wire {
+            position: absolute;
+            top: -40px;
+            height: 40px;
+            border-top: 3px solid #ef4444;
+            transition: all 0.3s;
+        }
+        .wire-left {
+            left: 43px;
+            width: 37px;
+            border-left: 3px solid #ef4444;
+        }
+        .wire-right {
+            right: 43px;
+            width: 37px;
+            border-right: 3px solid #3b82f6;
+            border-top-color: #3b82f6;
+        }
+
+        .power-source {
+            position: absolute;
+            top: -65px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #334155;
+            padding: 4px 12px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: bold;
+            border: 2px solid #64748b;
+        }
+
+        /* Kuis / Tantangan Reaksi */
+        .quiz-container {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .question-text {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .option-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-card:hover {
+            border-color: var(--primary);
+            background: #f1f5f9;
+        }
+
+        .option-card.correct {
+            background: #d1fae5;
+            border-color: var(--success);
+            color: #065f46;
+            font-weight: bold;
+        }
+
+        .option-card.wrong {
+            background: #fee2e2;
+            border-color: var(--danger);
+            color: #991b1b;
+        }
+
+        /* Feedback Popups / Status */
+        .feedback {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 500;
+            display: none;
+            font-size: 14px;
+        }
+
+        /* Ringkasan Akhir */
+        .summary-card {
+            text-align: center;
+            padding: 30px;
+            background: #f0fdf4;
+            border-radius: 15px;
+            border: 2px dashed var(--success);
+        }
+
+        /* Bubble Animasi untuk Gas */
+        .bubble {
+            position: absolute;
+            background: rgba(255,255,255,0.6);
+            border-radius: 50%;
+            animation: floatUp 1.5s infinite ease-in;
+            bottom: 10px;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-70px) scale(1.2); opacity: 0; }
+        }
+
+        .footer-credit {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 11px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <header>
+            <h1>⚡ ElectroQuest: Petualangan Sel Elektrolisis</h1>
+            <p>Media Pembelajaran Kimia Interaktif • Kelas XII Fase F</p>
+        </header>
+
+        <!-- HUD (Heads-Up Display) -->
+        <div class="hud">
+            <div class="hud-item">🏆 Skor: <span id="score-display">0</span></div>
+            <div class="hud-item">🎯 Misi: <span id="mission-badge" class="badge">1 / 3</span></div>
+        </div>
+
+        <!-- SCREEN 1: MENU UTAMA -->
+        <div id="screen-menu" class="screen active menu-screen">
+            <div class="logo-area">⚗️</div>
+            <h2>Selamat Datang, Lab Partner!</h2>
+            <p style="max-width: 600px; margin-bottom: 10px;">
+                Kamu akan ditantang untuk merakit sel elektrolisis, memprediksi reaksi di katode & anode, serta menyelesaikan perhitungan hukum Faraday. Kumpulkan skor tertinggi dan kuasai materi Fase F ini!
+            </p>
+            <button class="btn" onclick="startGame()">Mulai Petualangan</button>
+        </div>
+
+        <!-- SCREEN 2: LAB PERAKITAN SEL -->
+        <div id="screen-lab" class="screen">
+            <h3 style="margin-bottom: 15px; color: var(--primary);">Misi 1: Perakitan Sel & Analisis Elektrolit</h3>
+            <p style="font-size: 14px; margin-bottom: 15px;">
+                Pilihlah komponen yang tepat untuk menghasilkan produk yang diinginkan sistem laboratorium. Perhatikan jenis elektrode (inert/aktif) serta fase zat (larutan/lelehan).
+            </p>
+
+            <div class="lab-layout">
+                <!-- Panel Pilihan -->
+                <div class="setup-panel">
+                    <div class="setup-group">
+                        <label for="select-sol">1. Pilih Zat Elektrolit:</label>
+                        <select id="select-sol" class="select-custom" onchange="updateLabVisual()">
+                            <option value="NaCl_aq">Larutan NaCl (NaCl aq)</option>
+                            <option value="NaCl_l">Lelehan NaCl (NaCl l)</option>
+                            <option value="CuSO4_aq">Larutan CuSO₄ (CuSO₄ aq)</option>
+                        </select>
+                    </div>
+
+                    <div class="setup-group">
+                        <label for="select-elec">2. Pilih Jenis Elektrode:</label>
+                        <select id="select-elec" class="select-custom" onchange="updateLabVisual()">
+                            <option value="C">Karbon (C) - Inert</option>
+                            <option value="Cu">Tembaga (Cu) - Aktif</option>
+                        </select>
+                    </div>
+
+                    <div style="background: #e2e8f0; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 15px;">
+                        <strong>Tantangan Lab:</strong> Atur komponen di atas agar menghasilkan <strong>Gas Klorin (Cl₂) di Anode</strong>!
+                    </div>
+
+                    <button class="btn" style="width: 100%;" onclick="checkLabSetup()">Uji Aliran Arus Listrik</button>
+                    <div id="lab-feedback" class="feedback"></div>
+                </div>
+
+                <!-- Panel Visual -->
+                <div class="visual-panel">
+                    <div class="power-source">SUMBER ARUS DC</div>
+                    <div class="wire-left class-wire"></div>
+                    <div class="wire-right class-wire"></div>
+
+                    <div class="beaker">
+                        <div id="visual-fluid" class="electrolyte-fluid"></div>
+                        
+                        <!-- Left Electrode (Katode, Kutub -) -->
+                        <div id="elec-left" class="electrode left">
+                            <div class="electrode-label">KATODE (-)</div>
+                            <div id="bubbles-left"></div>
+                        </div>
+
+                        <!-- Right Electrode (Anode, Kutub +) -->
+                        <div id="elec-right" class="electrode right">
+                            <div class="electrode-label">ANODE (+)</div>
+                            <div id="bubbles-right"></div>
+                        </div>
+                    </div>
+                    <div id="visual-desc" style="margin-top: 15px; font-size: 13px; text-align: center; font-weight: bold;">
+                        Larutan NaCl | Elektrode Karbon
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: TANTANGAN REAKSI ELEKTROLISIS (QUIZ) -->
+        <div id="screen-quiz" class="screen">
+            <h3 style="margin-bottom: 15px; color: var(--primary);">Misi 2: Prediksi Reaksi Katode & Anode</h3>
+            <p style="font-size: 14px; margin-bottom: 15px;">
+                Gunakan aturan sel elektrolisis Fase F untuk memprediksi reaksi kimia yang terjadi pada kutub-kutub sel berikut.
+            </p>
+
+            <div class="quiz-container">
+                <div id="question-text" class="question-text">Memuat pertanyaan...</div>
+                <div id="options-grid" class="options-grid">
+                    <!-- Cards generated dynamically -->
+                </div>
+            </div>
+            
+            <div id="quiz-feedback" class="feedback" style="margin-bottom: 15px;"></div>
+            <button id="btn-next-quiz" class="btn" style="display: none; align-self: flex-end;" onclick="nextQuestion()">Pertanyaan Selanjutnya</button>
+        </div>
+
+        <!-- SCREEN 4: HITUNGAN HUKUM FARADAY -->
+        <div id="screen-faraday" class="screen">
+            <h3 style="margin-bottom: 15px; color: var(--primary);">Misi 3: Ruang Hitung Hukum Faraday I</h3>
+            <p style="font-size: 14px; margin-bottom: 15px;">
+                Elektrolisis juga melibatkan aspek kuantitatif! Hitunglah massa produk atau parameter yang dihasilkan menggunakan hukum Faraday.
+            </p>
+
+            <div class="quiz-container" style="border-left-color: var(--accent);">
+                <div class="question-text">
+                    Ke dalam larutan CuSO₄ dialirkan arus listrik sebesar <strong>5 Ampere</strong> selama <strong>965 detik</strong>. Berapakah massa tembaga (Cu) yang mengendap di katode? <br>
+                    <span style="font-size: 13px; color: #555;">(Diketahui Ar Cu = 64 g/mol, 1 F = 96500 C/mol e⁻)</span>
+                </div>
+                
+                <div style="margin: 15px 0;">
+                    <label style="display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px;">Masukkan Jawabanmu (Gram):</label>
+                    <input type="number" id="faraday-input" step="0.01" class="select-custom" style="max-width: 200px;" placeholder="Contoh: 1.23">
+                </div>
+
+                <button class="btn" onclick="checkFaradayAnswer()">Kirim Jawaban</button>
+            </div>
+
+            <div id="faraday-feedback" class="feedback"></div>
+            <button id="btn-finish-game" class="btn" style="display: none; align-self: flex-end;" onclick="showSummary()">Selesaikan Game</button>
+        </div>
+
+        <!-- SCREEN 5: RINGKASAN & SKOR AKHIR -->
+        <div id="screen-summary" class="screen">
+            <h3 style="margin-bottom: 15px; color: var(--primary);">Hasil Sertifikasi Laboratorium</h3>
+            <div class="summary-card">
+                <div style="font-size: 48px; margin-bottom: 10px;">🏆</div>
+                <h2>Selamat! Kamu Lulus Misi!</h2>
+                <p style="font-size: 18px; margin-top: 10px; margin-bottom: 20px;">
+                    Total Skor Kamu: <strong style="color: var(--success); font-size: 24px;" id="final-score">0</strong> / 100
+                </p>
+                <div style="text-align: left; background: white; padding: 15px; border-radius: 8px; font-size: 13px; color: #444; line-height: 1.6;">
+                    <strong>Evaluasi Kompetensi Kimia Fase F:</strong><br>
+                    • Misi 1 (Perakitan): Memahami perbedaan Larutan vs Lelehan serta peran Elektroda Inert.<br>
+                    • Misi 2 (Analisis Reaksi): Mampu menganalisis persaingan reduksi kation/air di katode & oksidasi anion/anode.<br>
+                    • Misi 3 (Stokiometri): Menerapkan rumus W = (e × i × t) / 96500 secara presisi.
+                </div>
+                <button class="btn" style="margin-top: 20px;" onclick="resetGame()">Main Lagi</button>
+            </div>
+        </div>
+
+        <div class="footer-credit">Developed for SMA/MA Class XII Chemistry • Kurikulum Merdeka</div>
+    </div>
+
+    <script>
+        // Game State Variables
+        let score = 0;
+        let currentQuizIndex = 0;
+
+        // Data Kuis untuk Misi 2
+        const quizData = [
+            {
+                question: "Pada elektrolisis larutan Na₂SO₄ dengan elektrode platina (Pt), reaksi yang terjadi di katode adalah...",
+                options: [
+                    { text: "2H₂O + 2e⁻ → H₂ + 2OH⁻", correct: true },
+                    { text: "Na⁺ + e⁻ → Na", correct: false },
+                    { text: "2H₂O → O₂ + 4H⁺ + 4e⁻", correct: false },
+                    { text: "SO₄²⁻ tidak bereaksi, Pt yang teroksidasi", correct: false }
+                ],
+                explain: "Karena berbentuk larutan, ion Na⁺ (golongan IA) kalah bersaing dengan air. Air yang mengalami reduksi di katode."
+            },
+            {
+                question: "Jika kita melakukan elektrolisis larutan AgNO₃ dengan menggunakan elektrode Tembaga (Cu) di anode, maka yang teroksidasi di anode adalah...",
+                options: [
+                    { text: "2H₂O → O₂ + 4H⁺ + 4e⁻", correct: false },
+                    { text: "NO₃⁻ mengalami oksidasi", correct: false },
+                    { text: "Cu → Cu²⁺ + 2e⁻", correct: true },
+                    { text: "Ag⁺ + e⁻ → Ag", correct: false }
+                ],
+                explain: "Karena elektrode logam Cu termasuk elektrode aktif (non-inert), maka logam anode itu sendiri yang akan langsung teroksidasi."
+            }
+        ];
+
+        // Functions to Control Flow
+        function updateScore(points) {
+            score += points;
+            document.getElementById('score-display').innerText = score;
+        }
+
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startGame() {
+            score = 0;
+            currentQuizIndex = 0;
+            updateScore(0);
+            document.getElementById('mission-badge').innerText = "1 / 3";
+            switchScreen('screen-lab');
+            updateLabVisual();
+        }
+
+        // --- MISI 1: LAB FUNCTIONS ---
+        function updateLabVisual() {
+            const sol = document.getElementById('select-sol').value;
+            const elec = document.getElementById('select-elec').value;
+            const fluid = document.getElementById('visual-fluid');
+            const eLeft = document.getElementById('elec-left');
+            const eRight = document.getElementById('elec-right');
+            const desc = document.getElementById('visual-desc');
+
+            // Perubahan warna cairan berdasarkan larutan
+            if (sol === 'CuSO4_aq') {
+                fluid.style.backgroundColor = "rgba(14, 116, 144, 0.7)"; // Biru pekat CuSO4
+            } else if (sol === 'NaCl_l') {
+                fluid.style.backgroundColor = "rgba(245, 158, 11, 0.5)"; // Jingga/panas lelehan
+            } else {
+                fluid.style.backgroundColor = "rgba(14, 165, 233, 0.4)"; // Biru jernih biasa
+            }
+
+            // Perubahan warna elektroda
+            const elecColor = (elec === 'C') ? '#334155' : '#b45309'; // Karbon gelap vs Tembaga jingga tembaga
+            eLeft.style.backgroundColor = elecColor;
+            eRight.style.backgroundColor = elecColor;
+
+            // Update Teks Deskripsi
+            const solText = document.getElementById('select-sol').options[document.getElementById('select-sol').selectedIndex].text;
+            const elecText = document.getElementById('select-elec').options[document.getElementById('select-elec').selectedIndex].text;
+            desc.innerText = `${solText} | Elektrode ${elecText}`;
+        }
+
+        function createBubbles(elementId, count) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+            for(let i=0; i<count; i++) {
+                let b = document.createElement('div');
+                b.className = 'bubble';
+                b.style.left = Math.random() * 12 + 'px';
+                b.style.animationDelay = Math.random() * 1.5 + 's';
+                container.appendChild(b);
+            }
+        }
+
+        function checkLabSetup() {
+            const sol = document.getElementById('select-sol').value;
+            const elec = document.getElementById('select-elec').value;
+            const feedback = document.getElementById('lab-feedback');
+
+            feedback.style.display = "block";
+            
+            // Logika validasi: Target -> Gas Cl2 di Anode. 
+            // Harus ada ion Cl- (dari NaCl larutan atau lelehan) & elektroda harus inert (C) agar Cl- yang dioksidasi.
+            if ((sol === 'NaCl_aq' || sol === 'NaCl_l') && elec === 'C') {
+                feedback.className = "feedback correct";
+                feedback.style.backgroundColor = "#d1fae5";
+                feedback.style.color = "#065f46";
+                feedback.innerHTML = "🎉 <strong>Benar!</strong> Arus searah mengalir. Ion Cl⁻ bergerak ke Anode (+) dan teroksidasi menjadi gas Cl₂ (ditandai gelembung gas). Kamu mendapatkan 35 Poin!";
+                
+                createBubbles('bubbles-right', 6); // Gelembung klorin di anode
+                createBubbles('bubbles-left', 4);  // Gelembung gas hidrogen/natrium di katode
+                
+                updateScore(35);
+                
+                setTimeout(() => {
+                    document.getElementById('mission-badge').innerText = "2 / 3";
+                    switchScreen('screen-quiz');
+                    loadQuizQuestion();
+                }, 3500);
+            } else {
+                feedback.className = "feedback wrong";
+                feedback.style.backgroundColor = "#fee2e2";
+                feedback.style.color = "#991b1b";
+                if (elec === 'Cu') {
+                    feedback.innerHTML = "❌ <strong>Salah Mekanisme!</strong> Karena kamu memilih anoda Tembaga (Cu) yang aktif, logam Cu di anode malah larut teroksidasi (Cu → Cu²⁺ + 2e⁻). Tidak terbentuk gas Cl₂!";
+                } else {
+                    feedback.innerHTML = "❌ <strong>Salah Komponen!</strong> Zat elektrolit yang kamu pilih tidak mengandung ion klorida (Cl⁻), sehingga tidak dapat memproduksi gas Cl₂.";
+                }
+            }
+        }
+
+        // --- MISI 2: QUIZ FUNCTIONS ---
+        function loadQuizQuestion() {
+            const q = quizData[currentQuizIndex];
+            document.getElementById('question-text').innerText = q.question;
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+            
+            document.getElementById('quiz-feedback').style.display = "none";
+            document.getElementById('btn-next-quiz').style.display = "none";
+
+            q.options.forEach((opt, idx) => {
+                const card = document.createElement('div');
+                card.className = 'option-card';
+                card.innerText = opt.text;
+                card.onclick = () => selectQuizOption(card, opt.correct, q.explain);
+                grid.appendChild(card);
+            });
+        }
+
+        function selectQuizOption(element, isCorrect, explanation) {
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.style.display = "block";
+            
+            // Kunci semua opsi agar tidak bisa diklik ulang
+            document.querySelectorAll('.option-card').forEach(c => {
+                c.style.pointerEvents = 'none';
+            });
+
+            if (isCorrect) {
+                element.classList.add('correct');
+                feedback.className = "feedback correct";
+                feedback.style.backgroundColor = "#d1fae5";
+                feedback.style.color = "#065f46";
+                feedback.innerHTML = `🌟 <strong>Benar!</strong> ${explanation}`;
+                updateScore(20);
+            } else {
+                element.classList.add('wrong');
+                feedback.className = "feedback wrong";
+                feedback.style.backgroundColor = "#fee2e2";
+                feedback.style.color = "#991b1b";
+                feedback.innerHTML = `❌ <strong>Kurang Tepat!</strong> ${explanation}`;
+            }
+
+            document.getElementById('btn-next-quiz').style.display = "block";
+        }
+
+        function nextQuestion() {
+            currentQuizIndex++;
+            if (currentQuizIndex < quizData.length) {
+                loadQuizQuestion();
+            } else {
+                document.getElementById('mission-badge').innerText = "3 / 3";
+                switchScreen('screen-faraday');
+            }
+        }
+
+        // --- MISI 3: FARADAY FUNCTIONS ---
+        function checkFaradayAnswer() {
+            // Perhitungan: w = (e * i * t) / 96500
+            // e = Ar / valensi = 64 / 2 = 32
+            // w = (32 * 5 * 965) / 96500 = 154400 / 96500 = 1.6 gram
+            const ans = parseFloat(document.getElementById('faraday-input').value);
+            const feedback = document.getElementById('faraday-feedback');
+            feedback.style.display = "block";
+
+            if (Math.abs(ans - 1.6) < 0.05) {
+                feedback.className = "feedback correct";
+                feedback.style.backgroundColor = "#d1fae5";
+                feedback.style.color = "#065f46";
+                feedback.innerHTML = "🎉 <strong>Luar Biasa, Hitungan Tepat!</strong> w = (e × i × t) / 96500 → w = (32 × 5 × 965) / 96500 = 1.6 gram Cu. Kamu memperoleh 45 Poin penuh!";
+                updateScore(45);
+                document.getElementById('btn-finish-game').style.display = "block";
+            } else {
+                feedback.className = "feedback wrong";
+                feedback.style.backgroundColor = "#fee2e2";
+                feedback.style.color = "#991b1b";
+                feedback.innerHTML = "❌ <strong>Jawaban Belum Tepat!</strong> Petunjuk: Cu dalam CuSO₄ memiliki muatan +2, jadi massa ekuivalen (e) = 64 / 2 = 32. Coba hitung kembali w = (32 × 5 × 965) / 96500.";
+            }
+        }
+
+        function showSummary() {
+            switchScreen('screen-summary');
+            document.getElementById('final-score').innerText = score;
+        }
+
+        function resetGame() {
+            switchScreen('screen-menu');
+        }
+    </script>
+</body>
+</html>
